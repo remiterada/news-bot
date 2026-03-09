@@ -1,0 +1,29 @@
+name: Daily Startup News Bot
+
+on:
+  schedule:
+    # 毎日17:00 JST (= 08:00 UTC)
+    - cron: "0 8 * * *"
+  workflow_dispatch: # 手動実行も可能
+
+jobs:
+  post-news:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install anthropic
+
+      - name: Run news bot
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: python news_bot.py
